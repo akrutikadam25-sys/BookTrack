@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Books</h1>
+<form><input name="q" value="{{ q }}" placeholder="Title, author or ISBN"> <button>Search</button></form>
+{% if user.is_staff %}<p><a href="/book/add/">Add book</a></p>{% endif %}
+<ul>{% for b in books %}<li><span>{{ b.title }}, {{ b.author }} ({{ b.available }} of {{ b.copies }} available)</span>
+{% if user.is_staff %}<a href="/book/{{ b.pk }}/edit/">Edit</a>
+<form method="post" action="/book/{{ b.pk }}/delete/">{% csrf_token %}<button>Delete</button></form>
+{% else %}<form method="post" action="/book/{{ b.pk }}/borrow/">{% csrf_token %}<button>Borrow</button></form>{% endif %}</li>
+{% empty %}<li>No books found.</li>{% endfor %}</ul>
+{% if top %}<h2>Top searches</h2>{% for word, n in top %}<p>{{ word }}: {{ n }}</p>{% endfor %}{% endif %}
+{% endblock %}

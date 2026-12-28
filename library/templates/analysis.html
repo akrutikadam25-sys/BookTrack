@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h1>Library analysis</h1>
+<p>Total borrows: {{ total }}. Not returned: {{ active|default:0 }}. Average days kept: {{ avg_days|default:"no data" }}.</p>
+{% for name, rows, high in charts %}<h2>{{ name }}</h2>
+<ul>{% for label, n in rows %}<li><span>{{ label }}</span><meter max="{{ high }}" value="{{ n }}"></meter> {{ n }}</li>{% endfor %}</ul>{% endfor %}
+<h2>Searches with no result</h2>
+{% for word, n in missed %}<p>{{ word }}: {{ n }}</p>{% empty %}<p>None recorded.</p>{% endfor %}
+<h2>Seattle Public Library, 2025 (real data)</h2>
+{% for name, rows, high in city %}<h3>{{ name }}</h3>
+<ul>{% for label, n in rows %}<li><span>{{ label }}</span><meter max="{{ high }}" value="{{ n }}"></meter> {{ n }}</li>{% endfor %}</ul>
+{% empty %}<p>Run: python manage.py load_2025</p>{% endfor %}
+{% endblock %}
