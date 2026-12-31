@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -8,8 +10,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .analysis import city_report, report
 from .forms import BookForm
-from .models import Book, Loan
-from .mongo import log_search, top_searches
+from .models import Book, BookLog, Loan
+from .mongo import log_search, recent_searches, top_searches
 
 def require_librarian(user):  # librarian = staff user
     if not user.is_staff:
@@ -21,7 +23,7 @@ def books(request):
     items = Book.objects.order_by("title")
     if q:
         items = items.filter(Q(title__icontains=q) | Q(author__icontains=q) | Q(isbn=q))
-        log_search(q, items.count())
+        log_search(q, items.count(), request.user.username)
     top = top_searches() if request.user.is_staff else []
     return render(request, "books.html", {"books": items, "q": q, "top": top})
 
@@ -31,7 +33,8 @@ def edit_book(request, pk=None):
     book = get_object_or_404(Book, pk=pk) if pk else None
     form = BookForm(request.POST or None, instance=book)
     if form.is_valid():
-        form.save()
+        saved = form.save()
+        BookLog.objects.create(user=request.user, action="edited" if pk else "added", title=saved.title)
         return redirect("books")
     return render(request, "form.html", {"form": form})
 
@@ -40,7 +43,10 @@ def edit_book(request, pk=None):
 def delete_book(request, pk):
     require_librarian(request.user)
     try:
-        get_object_or_404(Book, pk=pk).delete()
+        book = get_object_or_404(Book, pk=pk)
+        title = book.title
+        book.delete()
+        BookLog.objects.create(user=request.user, action="deleted", title=title)
     except ProtectedError:
         messages.error(request, "This book has loan records, so it cannot be deleted.")
     return redirect("books")
@@ -86,3 +92,16 @@ def analysis(request):
     data["missed"] = top_searches({"results": 0})
     data["city"] = city_report()
     return render(request, "analysis.html", data)
+
+def register(request):
+    form = UserCreationForm(request.POST or None)
+    if form.is_valid():
+        login(request, form.save())  # new users are students (not staff)
+        return redirect("books")
+    return render(request, "registration/register.html", {"form": form})
+
+@login_required
+def activity(request):
+    require_librarian(request.user)
+    return render(request, "activity.html", {"logs": BookLog.objects.select_related("user").order_by("-at")[:50],
+                                             "searches": recent_searches()})

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block body %}
 <h1>Loan records</h1>
-<ul>{% for l in loans %}<li><span>{{ l.book.title }}, {{ l.student.username }}, borrowed {{ l.borrowed_at|date:"d M Y" }}{% if l.returned_at %}, returned {{ l.returned_at|date:"d M Y" }}{% endif %}</span>
+<ul>{% for l in loans %}<li><span>{{ l.book.title }}, {{ l.student.username }}, borrowed {{ l.borrowed_at|date:"d M Y" }}, due {{ l.due_at|date:"d M Y" }}{% if l.is_late %} <b style="color:#b00020">LATE</b>{% endif %}{% if l.returned_at %}, returned {{ l.returned_at|date:"d M Y" }}{% endif %}</span>
 {% if not l.returned_at %}<form method="post" action="/loans/{{ l.pk }}/return/">{% csrf_token %}<button>Return</button></form>{% endif %}</li>
 {% empty %}<li>No loans yet.</li>{% endfor %}</ul>
 {% endblock %}

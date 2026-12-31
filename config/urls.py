@@ -13,6 +13,8 @@ urlpatterns = [
     path("book/<int:pk>/delete/", v.delete_book, name="delete"),
     path("book/<int:pk>/borrow/", v.borrow, name="borrow"),
     path("analysis/", v.analysis, name="analysis"),
+    path("register/", v.register, name="register"),
+    path("activity/", v.activity, name="activity"),
     path("loans/", v.loans, name="loans"),
     path("loans/<int:pk>/return/", v.return_book, name="return"),
 ]

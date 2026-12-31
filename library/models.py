@@ -1,4 +1,6 @@
+from datetime import timedelta
 from django.conf import settings
+from django.utils import timezone
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
@@ -22,6 +24,20 @@ class Loan(models.Model):
     borrowed_at = models.DateTimeField(auto_now_add=True)
     returned_at = models.DateTimeField(null=True, blank=True)
 
+    @property
+    def due_at(self):
+        return self.borrowed_at + timedelta(days=14)
+
+    @property
+    def is_late(self):
+        return (self.returned_at or timezone.now()) > self.due_at
+
     class Meta:
         constraints = [models.UniqueConstraint(fields=["student", "book"],
             condition=Q(returned_at=None), name="one_active_loan")]
+
+class BookLog(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=10)
+    title = models.CharField(max_length=200)
+    at = models.DateTimeField(auto_now_add=True)

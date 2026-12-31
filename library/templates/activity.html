@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Activity</h1>
+<h2>Book changes</h2>
+<ul>{% for l in logs %}<li><span>{{ l.user.username }} {{ l.action }} "{{ l.title }}"</span>{{ l.at|date:"d M Y, H:i" }}</li>{% empty %}<li>No changes yet.</li>{% endfor %}</ul>
+<h2>Recent searches</h2>
+<ul>{% for s in searches %}<li><span>{{ s.user|default:"unknown" }} searched "{{ s.q }}"</span>{{ s.results }} results</li>{% empty %}<li>No searches yet.</li>{% endfor %}</ul>
+{% endblock %}
