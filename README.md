@@ -11,6 +11,10 @@ Python, Django, pandas, SQL (SQLite), MongoDB, Power BI
 - Separate student and librarian permissions for borrowing and catalogue management
 - Loan records in SQL; search history in MongoDB, including searches with no result
 - Power BI dashboard built from 2024 and 2025 open checkout data
+- Due dates with late-return marking (14 days)
+- Student registration page
+- Activity history for book changes
+- Search history with the user's name
 
 ## Insights (Seattle Public Library)
 - 9.51 million checkouts in 2025, 14.3% more than in 2024.
