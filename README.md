@@ -4,6 +4,10 @@ A Django library management app with an analysis of Seattle Public Library check
 
 ![Dashboard](dashboard.png)
 
+## Librarian dashboard (web app, sample data)
+
+![App dashboard](app-dashboard.png)
+
 ## Tools
 Python, Django, pandas, SQL (SQLite), MongoDB, Power BI
 
