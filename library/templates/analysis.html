@@ -1,11 +1,37 @@
-{% extends "base.html" %}{% block body %}<h1>Library analysis</h1>
-<p>Total borrows: {{ total }}. Not returned: {{ active|default:0 }}. Average days kept: {{ avg_days|default:"no data" }}.</p>
-{% for name, rows, high in charts %}<h2>{{ name }}</h2>
-<ul>{% for label, n in rows %}<li><span>{{ label }}</span><meter max="{{ high }}" value="{{ n }}"></meter> {{ n }}</li>{% endfor %}</ul>{% endfor %}
-<h2>Searches with no result</h2>
-{% for word, n in missed %}<p>{{ word }}: {{ n }}</p>{% empty %}<p>None recorded.</p>{% endfor %}
-<h2>Seattle Public Library, 2025 (real data)</h2>
-{% for name, rows, high in city %}<h3>{{ name }}</h3>
-<ul>{% for label, n in rows %}<li><span>{{ label }}</span><meter max="{{ high }}" value="{{ n }}"></meter> {{ n }}</li>{% endfor %}</ul>
-{% empty %}<p>Run: python manage.py load_2025</p>{% endfor %}
+{% extends "base.html" %}{% block body %}
+<style>
+main{max-width:76rem;background:#0f1b2d;color:#e8eef7}
+.dash h1{color:#fff} .dash h2{color:#9fb3cc;font-size:1rem;margin:0 0 1rem}
+.kpis,.panels{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-bottom:1rem}
+.panels{grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
+.card{background:#18283f;border-radius:14px;padding:1.2rem;box-shadow:0 6px 18px #0005}
+.kpi{color:#9fb3cc;border-left:6px solid #2dd4bf} .kpi strong{display:block;font-size:2.4rem;color:#fff}
+.kpi:nth-child(2){border-color:#f59e0b} .kpi:nth-child(3){border-color:#a78bfa}
+.cols{display:flex;gap:.6rem;align-items:flex-end;height:13rem}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.75rem}
+.col i{display:block;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(#38bdf8,#1d4ed8)}
+.bar{margin-bottom:.8rem;font-size:.9rem} .bar div{display:flex;justify-content:space-between}
+.track{height:.6rem;background:#0f1b2d;border-radius:9px}
+.track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#14b8a6,#a3e635)}
+.donut{width:11rem;height:11rem;border-radius:50%;margin:auto;display:grid;place-items:center}
+.donut b{width:7.5rem;height:7.5rem;border-radius:50%;background:#18283f;display:grid;place-items:center;font-size:1.6rem}
+</style>
+<div class="dash">
+<h1>Librarian Dashboard</h1>
+<div class="kpis">
+<div class="card kpi">Total borrows<strong>{{ total }}</strong></div>
+<div class="card kpi">Books not returned<strong>{{ active|default:0 }}</strong></div>
+<div class="card kpi">Average days kept<strong>{{ avg_days|default:"-" }}</strong></div>
+</div>
+<div class="panels">
+{% for name, rows, high in charts %}<div class="card"><h2>{{ name }}</h2>
+{% if forloop.first %}<div class="cols">{% for label, n in rows %}<div class="col">{{ n }}<i style="height:{% widthratio n high 80 %}%"></i>{{ label }}</div>{% endfor %}</div>
+{% else %}{% for label, n in rows %}<div class="bar"><div><span>{{ label }}</span><span>{{ n }}</span></div><div class="track"><i style="width:{% widthratio n high 100 %}%"></i></div></div>{% endfor %}{% endif %}
+</div>{% endfor %}
+{% if total %}<div class="card"><h2>Not returned share</h2>
+<div class="donut" style="background:conic-gradient(#f59e0b 0 {% widthratio active total 100 %}%,#2dd4bf 0)"><b>{% widthratio active total 100 %}%</b></div>
+<p style="text-align:center">Orange: not returned. Teal: returned.</p></div>{% endif %}
+<div class="card"><h2>Searches with no result</h2>
+{% for word, n in missed %}<div class="bar"><div><span>{{ word }}</span><span>{{ n }}</span></div></div>{% empty %}<p>None recorded.</p>{% endfor %}</div>
+</div></div>
 {% endblock %}
